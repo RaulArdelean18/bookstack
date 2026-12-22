@@ -1,6 +1,12 @@
 import { AppError } from "../../exceptions/AppError";
 import { ValidationError } from "../../exceptions/ValidationError";
 
+/**
+ * Converts an error into a JSON response. Unexpected errors are logged and their details are not sent to the client.
+ *
+ * @param error the error that was caught
+ * @returns a response with the matching HTTP status
+ */
 export function toErrorResponse(error: unknown): Response {
   if (error instanceof ValidationError) {
     return Response.json({ error: "Validation failed", issues: error.issues }, { status: error.status });

@@ -18,7 +18,14 @@ const bookSchema = z.object({
   coverUrl: z.url().nullable(),
 });
 
+/** Validates books before they are saved. */
 export class BookValidator implements Validator<NewBook> {
+  /**
+   * Checks every field and reports all problems at once.
+   *
+   * @param book the book to check
+   * @throws ValidationError if at least one field is invalid
+   */
   validate(book: NewBook): void {
     const result = bookSchema.safeParse(book);
     if (!result.success) {

@@ -1,4 +1,9 @@
-/** Checks length and check digit for ISBN-10 and ISBN-13 (no dashes). */
+/**
+ * Checks the length and check digit of an ISBN-10 or ISBN-13.
+ *
+ * @param isbn the ISBN, without dashes
+ * @returns true if the ISBN is valid
+ */
 export function isValidIsbn(isbn: string): boolean {
   if (/^\d{13}$/.test(isbn)) {
     const sum = [...isbn].reduce((acc, d, i) => acc + Number(d) * (i % 2 === 0 ? 1 : 3), 0);

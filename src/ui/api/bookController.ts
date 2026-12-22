@@ -9,9 +9,14 @@ const year = z.coerce.number().int().min(0).optional();
 const text = z.string().trim().min(1).optional();
 const idSchema = z.coerce.number().int().positive();
 
+/** Handles the book endpoints: validates the request, calls the service and returns JSON. */
 export class BookController {
   private readonly querySchema;
 
+  /**
+   * @param books the catalog service
+   * @param defaultPageSize page size used when the request does not set one
+   */
   constructor(
     private readonly books: BookService,
     defaultPageSize: number,
@@ -29,6 +34,12 @@ export class BookController {
     });
   }
 
+  /**
+   * Handles GET /api/books.
+   *
+   * @param request the request; its query string holds the filters, sort and page
+   * @returns one page of books, or status 400 if a parameter is invalid
+   */
   async list(request: Request): Promise<Response> {
     try {
       const params = Object.fromEntries(new URL(request.url).searchParams);
@@ -41,6 +52,12 @@ export class BookController {
     }
   }
 
+  /**
+   * Handles GET /api/books/:id.
+   *
+   * @param id the id from the URL
+   * @returns the book, status 404 if it does not exist, or status 400 if the id is malformed
+   */
   async get(id: string): Promise<Response> {
     try {
       return Response.json(await this.books.getBook(parse(idSchema, id, "id")));
@@ -50,6 +67,15 @@ export class BookController {
   }
 }
 
+/**
+ * Validates a value from the request.
+ *
+ * @param schema the expected shape
+ * @param value the raw value
+ * @param name name to show in errors when the value is not an object
+ * @returns the parsed value
+ * @throws ValidationError if the value does not match the schema
+ */
 function parse<T>(schema: z.ZodType<T>, value: unknown, name = ""): T {
   const result = schema.safeParse(value);
   if (result.success) return result.data;

@@ -3,14 +3,25 @@ import { type Page, paginate } from "../../util/paging/Page";
 import type { Pageable } from "../../util/paging/Pageable";
 import type { PagingRepository } from "../PagingRepository";
 
+/**
+ * Repository that keeps its entities in a map. The data is lost when the process stops.
+ *
+ * @typeParam E type of the stored entity
+ */
 export class InMemoryRepository<E extends Entity<number>> implements PagingRepository<number, E> {
   protected readonly entities = new Map<number, E>();
   private lastId = 0;
 
+  /** @param initial entities to start with */
   constructor(initial: E[] = []) {
     this.addAll(initial);
   }
 
+  /**
+   * Adds entities that already have ids, and continues numbering after the highest one.
+   *
+   * @param entities the entities to add
+   */
   protected addAll(entities: E[]): void {
     for (const entity of entities) {
       this.entities.set(entity.id, entity);

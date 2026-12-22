@@ -1,6 +1,8 @@
 import type { Entity } from "./Entity";
 
+/** A book in the catalog. Fields that the data source may not provide are nullable. */
 export interface Book extends Entity<number> {
+  /** ISBN-10 or ISBN-13, without dashes. */
   isbn: string | null;
   title: string;
   author: string;
@@ -11,12 +13,15 @@ export interface Book extends Entity<number> {
   /** Price in cents, so totals never suffer from float rounding. */
   priceCents: number;
   stock: number;
+  /** Average rating from 0 to 5. */
   rating: number | null;
   coverUrl: string | null;
 }
 
+/** A book that has not been saved yet, so it has no id. */
 export type NewBook = Omit<Book, "id">;
 
+/** Search criteria. A book must match every criterion that is set. */
 export interface BookFilter {
   genre?: string;
   author?: string;
@@ -26,9 +31,11 @@ export interface BookFilter {
   q?: string;
 }
 
+/** Fields the catalog can be sorted by. */
 export const BOOK_SORT_FIELDS = ["title", "price", "year"] as const;
 export type BookSortField = (typeof BOOK_SORT_FIELDS)[number];
 
+/** Sort field and direction. */
 export interface BookSort {
   field: BookSortField;
   direction: "asc" | "desc";

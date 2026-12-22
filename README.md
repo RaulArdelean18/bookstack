@@ -39,9 +39,3 @@ npm run lint
 ## Data
 
 Book metadata comes from [Open Library](https://openlibrary.org). Prices and stock are generated. Rebuild the sample with `node scripts/fetch-sample.ts`.
-
-## Next
-
-- Postgres repository and an import of 100k+ books
-- Keyset pagination and GraphQL
-- Storefront, cart and checkout

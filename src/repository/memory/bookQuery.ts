@@ -1,6 +1,13 @@
 import type { Book, BookFilter, BookSort } from "../../domain/Book";
 
-/** Filtering and sorting shared by the repositories that keep books in memory. */
+/**
+ * Filters and sorts books. Shared by the repositories that keep books in memory.
+ *
+ * @param books all books
+ * @param filter the search criteria
+ * @param sort the order of the results
+ * @returns a new list with the matching books
+ */
 export function queryBooks(books: Book[], filter: BookFilter, sort: BookSort): Book[] {
   const q = filter.q?.toLowerCase();
   const matches = books.filter(
@@ -14,6 +21,9 @@ export function queryBooks(books: Book[], filter: BookFilter, sort: BookSort): B
   return matches.sort((a, b) => compareBooks(a, b, sort));
 }
 
+/**
+ * Compares two books by the sort field. Ties are broken by id, so the order is always the same.
+ */
 function compareBooks(a: Book, b: Book, { field, direction }: BookSort): number {
   const sign = direction === "asc" ? 1 : -1;
   if (field === "title") return sign * a.title.localeCompare(b.title) || a.id - b.id;

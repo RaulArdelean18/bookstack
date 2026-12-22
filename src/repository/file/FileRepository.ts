@@ -3,11 +3,16 @@ import type { Entity } from "../../domain/Entity";
 import { RepositoryError } from "../../exceptions/RepositoryError";
 import { InMemoryRepository } from "../memory/InMemoryRepository";
 
-/** Keeps entities in memory and mirrors every change to a JSON file. */
+/**
+ * Keeps entities in memory and writes every change to a JSON file. The file is read on first use.
+ *
+ * @typeParam E type of the stored entity
+ */
 export class FileRepository<E extends Entity<number>> extends InMemoryRepository<E> {
   private loading: Promise<void> | null = null;
   private writes: Promise<void> = Promise.resolve();
 
+  /** @param path path of the JSON file; it is created on the first save if it does not exist */
   constructor(private readonly path: string) {
     super();
   }
@@ -43,6 +48,7 @@ export class FileRepository<E extends Entity<number>> extends InMemoryRepository
     return deleted;
   }
 
+  /** Reads the file once, even when several calls arrive at the same time. */
   private load(): Promise<void> {
     this.loading ??= this.readEntities();
     return this.loading;
@@ -58,13 +64,18 @@ export class FileRepository<E extends Entity<number>> extends InMemoryRepository
     }
   }
 
-  // Writes are queued so two saves never write the file at the same time.
+  /**
+   * Writes the entities to disk. Writes are queued, so two never touch the file at the same time.
+   *
+   * @throws RepositoryError if the file cannot be written
+   */
   private persist(): Promise<void> {
     const write = this.writes.then(() => this.writeEntities());
     this.writes = write.catch(() => undefined);
     return write;
   }
 
+  /** Writes to a temporary file, then renames it, so a crash cannot leave a half-written file. */
   private async writeEntities(): Promise<void> {
     const tempPath = `${this.path}.tmp`;
     try {

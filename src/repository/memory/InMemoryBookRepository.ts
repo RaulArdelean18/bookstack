@@ -5,6 +5,7 @@ import type { BookRepository } from "../BookRepository";
 import { queryBooks } from "./bookQuery";
 import { InMemoryRepository } from "./InMemoryRepository";
 
+/** Keeps books in memory. Used in tests and when REPO_TYPE is MEMORY. */
 export class InMemoryBookRepository extends InMemoryRepository<Book> implements BookRepository {
   async search(filter: BookFilter, sort: BookSort, pageable: Pageable): Promise<Page<Book>> {
     return paginate(queryBooks(await this.findAll(), filter, sort), pageable);

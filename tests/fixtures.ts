@@ -1,5 +1,11 @@
 import type { NewBook } from "@/src/domain/Book";
 
+/**
+ * Creates a valid book for tests.
+ *
+ * @param overrides fields that should differ from the defaults
+ * @returns the book
+ */
 export function newBook(overrides: Partial<NewBook> = {}): NewBook {
   return {
     isbn: "9780306406157",
