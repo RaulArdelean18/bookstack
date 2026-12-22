@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, gte, isNotNull, isNull, lte, type SQL, sql } from "drizzle-orm";
-import type { Book, BookFilter, BookSort, NewBook } from "../../domain/Book";
+import type { Book, BookFilter, BookSort, GenreCount, NewBook } from "../../domain/Book";
 import { RepositoryError } from "../../exceptions/RepositoryError";
 import { createCursorPage, type CursorPage } from "../../util/paging/CursorPage";
 import type { CursorPageable } from "../../util/paging/CursorPageable";
@@ -95,6 +95,16 @@ export class DbBookRepository implements BookRepository {
       return found;
     });
     return createCursorPage(rows, size, (book) => bookCursor(book, sort));
+  }
+
+  async countByGenre(): Promise<GenreCount[]> {
+    return run("count genres", () =>
+      this.db
+        .select({ genre: books.genre, count: count() })
+        .from(books)
+        .groupBy(books.genre)
+        .orderBy(asc(books.genre)),
+    );
   }
 
   async save(book: NewBook): Promise<Book> {

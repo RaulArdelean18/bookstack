@@ -1,4 +1,4 @@
-import type { Book, BookFilter, BookSort, NewBook } from "../../domain/Book";
+import type { Book, BookFilter, BookSort, GenreCount, NewBook } from "../../domain/Book";
 import { createCursorPage, type CursorPage } from "../../util/paging/CursorPage";
 import type { Cursor, CursorPageable } from "../../util/paging/CursorPageable";
 
@@ -69,6 +69,20 @@ function compareCursors(a: Cursor, b: Cursor, { direction }: BookSort): number {
   }
   if (typeof a.value === "string") return sign * a.value.localeCompare(String(b.value)) || byId;
   return sign * (a.value - Number(b.value)) || byId;
+}
+
+/**
+ * Counts the books of each genre.
+ *
+ * @param books all books
+ * @returns every genre with its number of books, in alphabetical order
+ */
+export function countGenres(books: Book[]): GenreCount[] {
+  const counts = new Map<string, number>();
+  for (const { genre } of books) counts.set(genre, (counts.get(genre) ?? 0) + 1);
+  return [...counts]
+    .map(([genre, count]) => ({ genre, count }))
+    .sort((a, b) => a.genre.localeCompare(b.genre));
 }
 
 /**

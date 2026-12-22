@@ -68,6 +68,15 @@ describe.each(implementations)("BookRepository (%s)", (_name, create) => {
     expect(await titles({ q: "AUSTEN" }, byTitle, all)).toEqual(["Emma"]);
   });
 
+  it("counts the books of each genre", async () => {
+    await books.save(newBook({ genre: "romance" }));
+    expect(await books.countByGenre()).toEqual([
+      { genre: "fantasy", count: 1 },
+      { genre: "romance", count: 2 },
+      { genre: "science fiction", count: 1 },
+    ]);
+  });
+
   it("treats % and _ in a search as normal characters", async () => {
     await books.save(newBook({ title: "100% Wool" }));
     expect(await titles({ q: "0% w" }, byTitle, all)).toEqual(["100% Wool"]);
