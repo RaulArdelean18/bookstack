@@ -69,7 +69,7 @@ export class FileRepository<E extends Entity<number>> extends InMemoryRepository
    *
    * @throws RepositoryError if the file cannot be written
    */
-  private persist(): Promise<void> {
+  protected persist(): Promise<void> {
     const write = this.writes.then(() => this.writeEntities());
     this.writes = write.catch(() => undefined);
     return write;

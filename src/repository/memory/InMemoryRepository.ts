@@ -42,6 +42,11 @@ export class InMemoryRepository<E extends Entity<number>> implements PagingRepos
   }
 
   async save(entity: Omit<E, "id">): Promise<E> {
+    return this.insert(entity);
+  }
+
+  /** Stores one entity under the next free id. */
+  protected insert(entity: Omit<E, "id">): E {
     const saved = { ...entity, id: ++this.lastId } as E;
     this.entities.set(saved.id, saved);
     return saved;

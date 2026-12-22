@@ -6,15 +6,24 @@ import { RepositoryError } from "@/src/exceptions/RepositoryError";
 import type { BookRepository } from "@/src/repository/BookRepository";
 import { FileBookRepository } from "@/src/repository/file/FileBookRepository";
 import { InMemoryBookRepository } from "@/src/repository/memory/InMemoryBookRepository";
+import { DbBookRepository } from "@/src/repository/db/DbBookRepository";
 import { newBook } from "../fixtures";
+import { createTestDatabase, type TestDatabase } from "../testDatabase";
 
 let dir: string;
-beforeEach(async () => { dir = await mkdtemp(join(tmpdir(), "bookstack-")); });
+let database: TestDatabase;
+beforeAll(async () => { database = await createTestDatabase(); }, 60_000);
+afterAll(() => database.close());
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), "bookstack-"));
+  await database.clear();
+});
 afterEach(() => rm(dir, { recursive: true }));
 
 const implementations: [string, () => BookRepository][] = [
   ["MEMORY", () => new InMemoryBookRepository()],
   ["FILE", () => new FileBookRepository(join(dir, "books.json"))],
+  ["DATABASE", () => new DbBookRepository(database.db)],
 ];
 
 // Every implementation has to pass the same tests.
@@ -56,6 +65,20 @@ describe.each(implementations)("BookRepository (%s)", (_name, create) => {
   it("searches title and author, ignoring case", async () => {
     expect(await titles({ q: "dun" }, byTitle, all)).toEqual(["Dune"]);
     expect(await titles({ q: "AUSTEN" }, byTitle, all)).toEqual(["Emma"]);
+  });
+
+  it("treats % and _ in a search as normal characters", async () => {
+    await books.save(newBook({ title: "100% Wool" }));
+    expect(await titles({ q: "0% w" }, byTitle, all)).toEqual(["100% Wool"]);
+    expect(await titles({ q: "D_ne" }, byTitle, all)).toEqual([]);
+  });
+
+  it("saves many books and skips known ISBNs", async () => {
+    const [a, b] = ["9780306406157", "0306406152"];
+    expect(await books.saveAll([newBook({ isbn: a }), newBook({ isbn: a }), newBook(), newBook()])).toBe(3);
+    expect(await books.saveAll([newBook({ isbn: a }), newBook({ isbn: b })])).toBe(1);
+    expect(await books.saveAll([])).toBe(0);
+    expect(await books.findAll()).toHaveLength(7);
   });
 
   it("breaks price ties by id", async () => {
