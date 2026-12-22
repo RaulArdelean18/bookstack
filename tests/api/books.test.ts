@@ -30,6 +30,23 @@ describe("GET /api/books", () => {
   });
 });
 
+describe("GET /api/books?cursor=", () => {
+  it("follows nextCursor to the last page", async () => {
+    const first = await (await list("?cursor=&sort=price&direction=desc")).json();
+    expect(first.content.map((book: { id: number }) => book.id)).toEqual([3, 2]);
+    const second = await (await list(`?cursor=${first.nextCursor}&sort=price&direction=desc`)).json();
+    expect(second).toMatchObject({ content: [{ id: 1 }], size: 2, nextCursor: null });
+  });
+  it("rejects a cursor from another sort order", async () => {
+    const { nextCursor } = await (await list("?cursor=&sort=price")).json();
+    expect((await list(`?cursor=${nextCursor}&sort=title`)).status).toBe(400);
+  });
+  it("rejects a malformed cursor, or a cursor together with page", async () => {
+    expect((await list("?cursor=abc")).status).toBe(400);
+    expect((await list("?cursor=&page=2")).status).toBe(400);
+  });
+});
+
 describe("GET /api/books/[id]", () => {
   it("returns the book", async () => {
     expect(await (await controller.get("2")).json()).toMatchObject({ id: 2, title: "Book 2" });
