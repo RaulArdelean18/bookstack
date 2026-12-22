@@ -5,9 +5,15 @@ import type { BookService } from "../../service/BookService";
 import { toErrorResponse } from "./errorHandler";
 
 const MAX_PAGE_SIZE = 100;
-const year = z.coerce.number().int().min(0).optional();
-const text = z.string().trim().min(1).optional();
-const idSchema = z.coerce.number().int().positive();
+const MAX_INTEGER = 2_147_483_647; // largest value of a Postgres integer
+const year = z.coerce.number().int().min(0).max(MAX_INTEGER).optional();
+const text = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((value) => !value.includes("\0"), "must not contain null characters")
+  .optional();
+const idSchema = z.coerce.number().int().positive().max(MAX_INTEGER);
 
 /** Handles the book endpoints: validates the request, calls the service and returns JSON. */
 export class BookController {

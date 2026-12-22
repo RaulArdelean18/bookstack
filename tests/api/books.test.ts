@@ -25,7 +25,7 @@ describe("GET /api/books", () => {
     expect(response.status).toBe(200);
     expect((await response.json()).content).toEqual([]);
   });
-  it.each(["?page=0", "?page=abc", "?size=101", "?sort=isbn", "?yearFrom=x"])("rejects %s", async (query) => {
+  it.each(["?page=0", "?page=abc", "?size=101", "?sort=isbn", "?yearFrom=x", "?yearTo=99999999999", "?q=%00a"])("rejects %s", async (query) => {
     expect((await list(query)).status).toBe(400);
   });
 });
@@ -37,7 +37,7 @@ describe("GET /api/books/[id]", () => {
   it("returns 404 for an unknown book", async () => {
     expect((await controller.get("99")).status).toBe(404);
   });
-  it("returns 400 for a malformed id", async () => {
-    expect((await controller.get("abc")).status).toBe(400);
+  it.each(["abc", "0", "1.5", "99999999999"])("returns 400 for the id %s", async (id) => {
+    expect((await controller.get(id)).status).toBe(400);
   });
 });
