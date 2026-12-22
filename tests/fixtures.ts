@@ -8,7 +8,7 @@ import type { NewBook } from "@/src/domain/Book";
  */
 export function newBook(overrides: Partial<NewBook> = {}): NewBook {
   return {
-    isbn: "9780306406157",
+    isbn: null,
     title: "Test Book",
     author: "Test Author",
     publisher: null,

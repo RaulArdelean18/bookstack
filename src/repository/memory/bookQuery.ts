@@ -1,4 +1,4 @@
-import type { Book, BookFilter, BookSort } from "../../domain/Book";
+import type { Book, BookFilter, BookSort, NewBook } from "../../domain/Book";
 
 /**
  * Filters and sorts books. Shared by the repositories that keep books in memory.
@@ -33,4 +33,21 @@ function compareBooks(a: Book, b: Book, { field, direction }: BookSort): number 
     return Number(a.year === null) - Number(b.year === null) || a.id - b.id;
   }
   return sign * (a.year - b.year) || a.id - b.id;
+}
+
+/**
+ * Leaves out books whose ISBN is already stored or appears earlier in the list.
+ *
+ * @param stored the books already in the repository
+ * @param books the books to add
+ * @returns the books that can be added; books without an ISBN are always kept
+ */
+export function skipKnownIsbns(stored: Book[], books: NewBook[]): NewBook[] {
+  const known = new Set(stored.map((book) => book.isbn));
+  return books.filter((book) => {
+    if (book.isbn === null) return true;
+    if (known.has(book.isbn)) return false;
+    known.add(book.isbn);
+    return true;
+  });
 }

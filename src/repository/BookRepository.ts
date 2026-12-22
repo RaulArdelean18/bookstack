@@ -1,4 +1,4 @@
-import type { Book, BookFilter, BookSort } from "../domain/Book";
+import type { Book, BookFilter, BookSort, NewBook } from "../domain/Book";
 import type { Page } from "../util/paging/Page";
 import type { Pageable } from "../util/paging/Pageable";
 import type { PagingRepository } from "./PagingRepository";
@@ -14,4 +14,12 @@ export interface BookRepository extends PagingRepository<number, Book> {
    * @returns one page of matching books
    */
   search(filter: BookFilter, sort: BookSort, pageable: Pageable): Promise<Page<Book>>;
+
+  /**
+   * Saves many books at once, skipping those whose ISBN is already stored.
+   *
+   * @param books the books to save
+   * @returns how many books were saved
+   */
+  saveAll(books: NewBook[]): Promise<number>;
 }
