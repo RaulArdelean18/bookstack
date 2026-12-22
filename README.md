@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000/api/books. No database is needed: by default the app reads 120 books from `data/books-sample.json`.
+Then open http://localhost:3000. No database is needed: by default the app reads 120 books from `data/books-sample.json`.
 
 | Variable | Default | Meaning |
 |---|---|---|

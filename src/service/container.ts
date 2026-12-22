@@ -8,5 +8,5 @@ export const config = loadConfig();
 
 const repositories = new RepositoryFactory(config);
 
-/** The single BookService instance used by the API routes. */
+/** The single BookService instance used by the pages and the API routes. */
 export const bookService = new BookService(repositories.createBookRepository(), new BookValidator());
