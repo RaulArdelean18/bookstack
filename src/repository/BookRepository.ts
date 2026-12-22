@@ -1,4 +1,4 @@
-import type { Book, BookFilter, BookSort, NewBook } from "../domain/Book";
+import type { Book, BookFilter, BookSort, GenreCount, NewBook } from "../domain/Book";
 import type { CursorPage } from "../util/paging/CursorPage";
 import type { CursorPageable } from "../util/paging/CursorPageable";
 import type { Page } from "../util/paging/Page";
@@ -31,6 +31,9 @@ export interface BookRepository extends PagingRepository<number, Book> {
     sort: BookSort,
     pageable: CursorPageable,
   ): Promise<CursorPage<Book>>;
+
+  /** @returns every genre that has books, in alphabetical order */
+  countByGenre(): Promise<GenreCount[]>;
 
   /**
    * Saves many books at once, skipping those whose ISBN is already stored.

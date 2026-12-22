@@ -1,4 +1,4 @@
-import type { Book, BookFilter, BookSort, NewBook } from "../domain/Book";
+import type { Book, BookFilter, BookSort, GenreCount, NewBook } from "../domain/Book";
 import { NotFoundError } from "../exceptions/NotFoundError";
 import type { BookRepository } from "../repository/BookRepository";
 import type { CursorPage } from "../util/paging/CursorPage";
@@ -57,6 +57,11 @@ export class BookService {
     pageable: CursorPageable,
   ): Promise<CursorPage<Book>> {
     return this.books.searchAfter(filter, sort, pageable);
+  }
+
+  /** @returns every genre that has books, with the number of books */
+  getGenres(): Promise<GenreCount[]> {
+    return this.books.countByGenre();
   }
 
   /**

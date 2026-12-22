@@ -21,6 +21,12 @@ export interface Book extends Entity<number> {
 /** A book that has not been saved yet, so it has no id. */
 export type NewBook = Omit<Book, "id">;
 
+/** A genre and how many books it has. */
+export interface GenreCount {
+  genre: string;
+  count: number;
+}
+
 /** Search criteria. A book must match every criterion that is set. */
 export interface BookFilter {
   genre?: string;
