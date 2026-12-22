@@ -1,4 +1,6 @@
 import type { Book, BookFilter, BookSort, NewBook } from "../../domain/Book";
+import { createCursorPage, type CursorPage } from "../../util/paging/CursorPage";
+import type { Cursor, CursorPageable } from "../../util/paging/CursorPageable";
 
 /**
  * Filters and sorts books. Shared by the repositories that keep books in memory.
@@ -18,21 +20,55 @@ export function queryBooks(books: Book[], filter: BookFilter, sort: BookSort): B
       (filter.yearTo === undefined || (book.year !== null && book.year <= filter.yearTo)) &&
       (q === undefined || `${book.title} ${book.author}`.toLowerCase().includes(q)),
   );
-  return matches.sort((a, b) => compareBooks(a, b, sort));
+  return matches.sort((a, b) => compareCursors(bookCursor(a, sort), bookCursor(b, sort), sort));
 }
 
 /**
- * Compares two books by the sort field. Ties are broken by id, so the order is always the same.
+ * Finds the books that come after a position.
+ *
+ * @param books all books
+ * @param filter the search criteria
+ * @param sort the order of the results
+ * @param pageable the position to continue from and the page size
+ * @returns the next page of matching books
  */
-function compareBooks(a: Book, b: Book, { field, direction }: BookSort): number {
+export function queryBooksAfter(
+  books: Book[],
+  filter: BookFilter,
+  sort: BookSort,
+  { after, size }: CursorPageable,
+): CursorPage<Book> {
+  const sorted = queryBooks(books, filter, sort);
+  const rest = after
+    ? sorted.filter((book) => compareCursors(bookCursor(book, sort), after, sort) > 0)
+    : sorted;
+  return createCursorPage(rest.slice(0, size + 1), size, (book) => bookCursor(book, sort));
+}
+
+/**
+ * Returns the position of a book in a sorted list.
+ *
+ * @param book the book
+ * @param sort the order of the list
+ * @returns the value the book is sorted by, and its id
+ */
+export function bookCursor(book: Book, { field }: BookSort): Cursor {
+  const value = { title: book.title, price: book.priceCents, year: book.year }[field];
+  return { value, id: book.id };
+}
+
+/**
+ * Compares two positions. Equal values are ordered by id, so the order is always the same.
+ * Books without a value go last in both directions.
+ */
+function compareCursors(a: Cursor, b: Cursor, { direction }: BookSort): number {
   const sign = direction === "asc" ? 1 : -1;
-  if (field === "title") return sign * a.title.localeCompare(b.title) || a.id - b.id;
-  if (field === "price") return sign * (a.priceCents - b.priceCents) || a.id - b.id;
-  // Books without a year go last in both directions.
-  if (a.year === null || b.year === null) {
-    return Number(a.year === null) - Number(b.year === null) || a.id - b.id;
+  const byId = sign * (a.id - b.id);
+  if (a.value === null || b.value === null) {
+    return Number(a.value === null) - Number(b.value === null) || byId;
   }
-  return sign * (a.year - b.year) || a.id - b.id;
+  if (typeof a.value === "string") return sign * a.value.localeCompare(String(b.value)) || byId;
+  return sign * (a.value - Number(b.value)) || byId;
 }
 
 /**
