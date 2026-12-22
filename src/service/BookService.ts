@@ -1,6 +1,8 @@
 import type { Book, BookFilter, BookSort, NewBook } from "../domain/Book";
 import { NotFoundError } from "../exceptions/NotFoundError";
 import type { BookRepository } from "../repository/BookRepository";
+import type { CursorPage } from "../util/paging/CursorPage";
+import type { CursorPageable } from "../util/paging/CursorPageable";
 import type { Page } from "../util/paging/Page";
 import type { Pageable } from "../util/paging/Pageable";
 import type { Validator } from "../validators/Validator";
@@ -39,6 +41,22 @@ export class BookService {
    */
   searchBooks(filter: BookFilter, sort: BookSort, pageable: Pageable): Promise<Page<Book>> {
     return this.books.search(filter, sort, pageable);
+  }
+
+  /**
+   * Searches the catalog, continuing after a position instead of using page numbers.
+   *
+   * @param filter the search criteria
+   * @param sort the order of the results
+   * @param pageable the position to continue from and the page size
+   * @returns the next page of matching books
+   */
+  searchBooksAfter(
+    filter: BookFilter,
+    sort: BookSort,
+    pageable: CursorPageable,
+  ): Promise<CursorPage<Book>> {
+    return this.books.searchAfter(filter, sort, pageable);
   }
 
   /**

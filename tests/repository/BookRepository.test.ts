@@ -1,12 +1,13 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { BookSort } from "@/src/domain/Book";
+import { type Book, BOOK_SORT_FIELDS, type BookFilter, type BookSort } from "@/src/domain/Book";
 import { RepositoryError } from "@/src/exceptions/RepositoryError";
 import type { BookRepository } from "@/src/repository/BookRepository";
 import { FileBookRepository } from "@/src/repository/file/FileBookRepository";
 import { InMemoryBookRepository } from "@/src/repository/memory/InMemoryBookRepository";
 import { DbBookRepository } from "@/src/repository/db/DbBookRepository";
+import type { Cursor } from "@/src/util/paging/CursorPageable";
 import { newBook } from "../fixtures";
 import { createTestDatabase, type TestDatabase } from "../testDatabase";
 
@@ -88,6 +89,61 @@ describe.each(implementations)("BookRepository (%s)", (_name, create) => {
   it("puts books without a year last in both directions", async () => {
     expect(await titles({}, { field: "year", direction: "asc" }, all)).toEqual(["Emma", "Dune", "Beowulf"]);
     expect(await titles({}, { field: "year", direction: "desc" }, all)).toEqual(["Dune", "Emma", "Beowulf"]);
+  });
+
+  describe("searchAfter", () => {
+    /** Follows the cursors from the first page to the last one. */
+    const readAll = async (filter: BookFilter, sort: BookSort, size: number) => {
+      const found: Book[] = [];
+      let after: Cursor | null = null;
+      for (let pages = 0; pages < 50; pages++) {
+        const page = await books.searchAfter(filter, sort, { after, size });
+        expect(page.content.length).toBeLessThanOrEqual(size);
+        found.push(...page.content);
+        if (page.next === null) return found;
+        after = page.next;
+      }
+      throw new Error("the cursors never reach the last page");
+    };
+
+    beforeEach(async () => {
+      // Many equal prices and years, and several books without a year.
+      await books.saveAll(
+        Array.from({ length: 12 }, (_, i) =>
+          newBook({ title: `Book ${i % 5}`, priceCents: 500 + (i % 3) * 100, year: i % 4 === 0 ? null : 1990 + (i % 3) }),
+        ),
+      );
+    });
+
+    const sorts = BOOK_SORT_FIELDS.flatMap((field) =>
+      (["asc", "desc"] as const).map((direction): BookSort => ({ field, direction })),
+    );
+
+    it.each(sorts)("returns every book once, in the same order as search: %j", async (sort) => {
+      const expected = (await books.search({}, sort, { page: 1, size: 100 })).content;
+      expect(expected).toHaveLength(15);
+      for (const size of [1, 2, 4, 15, 100]) {
+        expect(await readAll({}, sort, size)).toEqual(expected);
+      }
+    });
+
+    it("applies the filter to every page", async () => {
+      const found = await readAll({ yearFrom: 1991 }, { field: "year", direction: "desc" }, 2);
+      expect(found.map((book) => book.year)).toEqual([1992, 1992, 1992, 1991, 1991, 1991]);
+    });
+
+    it("does not repeat a book when another one is added before it", async () => {
+      const sort: BookSort = { field: "price", direction: "asc" };
+      const first = await books.searchAfter({}, sort, { after: null, size: 3 });
+      await books.save(newBook({ priceCents: 1 }));
+      const second = await books.searchAfter({}, sort, { after: first.next, size: 3 });
+      const ids = [...first.content, ...second.content].map((book) => book.id);
+      expect(new Set(ids).size).toBe(6);
+    });
+
+    it("returns an empty page when nothing matches", async () => {
+      expect(await books.searchAfter({ q: "missing" }, byTitle, { after: null, size: 3 })).toEqual({ content: [], size: 3, next: null });
+    });
   });
 
   it("pages results", async () => {

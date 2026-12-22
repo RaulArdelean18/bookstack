@@ -1,9 +1,12 @@
-import { and, asc, count, desc, eq, gte, lte, type SQL, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, isNotNull, isNull, lte, type SQL, sql } from "drizzle-orm";
 import type { Book, BookFilter, BookSort, NewBook } from "../../domain/Book";
 import { RepositoryError } from "../../exceptions/RepositoryError";
+import { createCursorPage, type CursorPage } from "../../util/paging/CursorPage";
+import type { CursorPageable } from "../../util/paging/CursorPageable";
 import { createPage, type Page } from "../../util/paging/Page";
 import type { Pageable } from "../../util/paging/Pageable";
 import type { BookRepository } from "../BookRepository";
+import { bookCursor } from "../memory/bookQuery";
 import type { Database } from "./connection";
 import { books } from "./schema";
 
@@ -47,10 +50,51 @@ export class DbBookRepository implements BookRepository {
 
   async search(filter: BookFilter, sort: BookSort, pageable: Pageable): Promise<Page<Book>> {
     const column = SORT_COLUMNS[sort.field];
-    const direction = sort.direction === "asc" ? asc(column) : desc(column);
+    const direction = sort.direction === "asc" ? asc : desc;
     // Only year can be null, and those books go last in both directions.
-    const order = sort.field === "year" ? sql`${direction} nulls last` : direction;
-    return this.selectPage(toCondition(filter), [order, asc(books.id)], pageable);
+    const order = sort.field === "year" ? sql`${direction(column)} nulls last` : direction(column);
+    return this.selectPage(toCondition(filter), [order, direction(books.id)], pageable);
+  }
+
+  async searchAfter(
+    filter: BookFilter,
+    sort: BookSort,
+    { after, size }: CursorPageable,
+  ): Promise<CursorPage<Book>> {
+    const column = SORT_COLUMNS[sort.field];
+    const direction = sort.direction === "asc" ? asc : desc;
+    const comparison = sort.direction === "asc" ? sql.raw(">") : sql.raw("<");
+    const matches = toCondition(filter);
+    // One row more than needed shows whether there is a next page.
+    const limit = size + 1;
+
+    const select = (condition: SQL | undefined, order: SQL[], max: number) =>
+      this.db
+        .select(bookColumns)
+        .from(books)
+        .where(and(matches, condition))
+        .orderBy(...order)
+        .limit(max);
+
+    const rows = await run("search books", async () => {
+      const found: Book[] = [];
+      if (after === null || after.value !== null) {
+        // Comparing both columns at once lets Postgres jump to this place in the index.
+        const position = after
+          ? sql`(${column}, ${books.id}) ${comparison} (${after.value}, ${after.id})`
+          : isNotNull(column);
+        found.push(...(await select(position, [direction(column), direction(books.id)], limit)));
+      }
+      // Books without a year come after all the others, so they are read separately.
+      if (sort.field === "year" && found.length < limit) {
+        const position =
+          after?.value === null ? sql`${books.id} ${comparison} ${after.id}` : undefined;
+        const withoutYear = and(isNull(column), position);
+        found.push(...(await select(withoutYear, [direction(books.id)], limit - found.length)));
+      }
+      return found;
+    });
+    return createCursorPage(rows, size, (book) => bookCursor(book, sort));
   }
 
   async save(book: NewBook): Promise<Book> {

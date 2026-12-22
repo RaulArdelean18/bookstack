@@ -34,6 +34,7 @@ npm run dev
 ## API
 
 - `GET /api/books`: `page`, `size`, `sort` (`title`, `price`, `year`), `direction`, `genre`, `author`, `yearFrom`, `yearTo`, `q`
+- `GET /api/books?cursor=`: the same list with keyset pagination, which stays fast on deep pages. Start with an empty `cursor`, then send the `nextCursor` from each response. It is `null` on the last page. Takes the same parameters, except `page`.
 - `GET /api/books/:id`
 
 Prices are in cents.

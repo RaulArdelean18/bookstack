@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { BOOK_SORT_FIELDS } from "../../domain/Book";
+import { BOOK_SORT_FIELDS, type BookFilter, type BookSort } from "../../domain/Book";
 import { ValidationError } from "../../exceptions/ValidationError";
 import type { BookService } from "../../service/BookService";
+import { decodeCursor, encodeCursor } from "../../util/paging/cursor";
 import { toErrorResponse } from "./errorHandler";
 
 const MAX_PAGE_SIZE = 100;
@@ -13,6 +14,12 @@ const text = z
   .min(1)
   .refine((value) => !value.includes("\0"), "must not contain null characters")
   .optional();
+/** The values a cursor may hold for each sort field. */
+const CURSOR_VALUES = {
+  title: z.string().refine((value) => !value.includes("\0")),
+  price: z.int32(),
+  year: z.int32().nullable(),
+};
 const idSchema = z.coerce.number().int().positive().max(MAX_INTEGER);
 
 /** Handles the book endpoints: validates the request, calls the service and returns JSON. */
@@ -28,7 +35,8 @@ export class BookController {
     defaultPageSize: number,
   ) {
     this.querySchema = z.object({
-      page: z.coerce.number().int().min(1).default(1),
+      page: z.coerce.number().int().min(1).optional(),
+      cursor: z.string().optional(),
       size: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(defaultPageSize),
       sort: z.enum(BOOK_SORT_FIELDS).default("title"),
       direction: z.enum(["asc", "desc"]).default("asc"),
@@ -41,7 +49,8 @@ export class BookController {
   }
 
   /**
-   * Handles GET /api/books.
+   * Handles GET /api/books. Uses keyset pagination when the request has a cursor (an empty
+   * one asks for the first page), and page numbers otherwise.
    *
    * @param request the request; its query string holds the filters, sort and page
    * @returns one page of books, or status 400 if a parameter is invalid
@@ -49,13 +58,27 @@ export class BookController {
   async list(request: Request): Promise<Response> {
     try {
       const params = Object.fromEntries(new URL(request.url).searchParams);
-      const { page, size, sort, direction, ...filter } = parse(this.querySchema, params);
-      return Response.json(
-        await this.books.searchBooks(filter, { field: sort, direction }, { page, size }),
-      );
+      const query = parse(this.querySchema, params);
+      const { page, cursor, size, sort: field, direction, ...filter } = query;
+      const sort = { field, direction };
+      if (cursor === undefined) {
+        return Response.json(await this.books.searchBooks(filter, sort, { page: page ?? 1, size }));
+      }
+      if (page !== undefined) {
+        throw new ValidationError(["cursor: cannot be combined with page"]);
+      }
+      return Response.json(await this.listAfter(filter, sort, cursor, size));
     } catch (error) {
       return toErrorResponse(error);
     }
+  }
+
+  /** Loads the page after a cursor and encodes the cursor of the next one. */
+  private async listAfter(filter: BookFilter, sort: BookSort, cursor: string, size: number) {
+    const order = `${sort.field}:${sort.direction}`;
+    const after = cursor === "" ? null : decodeCursor(cursor, order, CURSOR_VALUES[sort.field]);
+    const { content, next } = await this.books.searchBooksAfter(filter, sort, { after, size });
+    return { content, size, nextCursor: next && encodeCursor(next, order) };
   }
 
   /**
