@@ -194,7 +194,10 @@ export function Checkout() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-5 font-serif text-3xl">Checkout</h1>
+      <h1 className="font-serif text-3xl">Checkout</h1>
+      <p className="mt-1 mb-5 text-muted">
+        This is a demo shop. No books are sent, so you can use made-up details.
+      </p>
       <StockNotice show={adjusted && sending !== "placed"} />
       {content}
     </div>
