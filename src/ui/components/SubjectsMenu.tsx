@@ -39,7 +39,7 @@ export function SubjectsMenu({ genres }: { genres: GenreCount[] }) {
 
   return (
     <details ref={menu} className="group">
-      <summary className="flex h-11 cursor-pointer list-none items-center gap-2.5 rounded-xs border border-on-band/30 px-4 font-medium text-on-band select-none group-open:bg-background group-open:text-foreground [&::-webkit-details-marker]:hidden">
+      <summary className="flex h-11 cursor-pointer list-none items-center gap-2.5 rounded-xs border border-on-band/30 px-3 font-medium text-on-band select-none group-open:bg-background group-open:text-foreground [&::-webkit-details-marker]:hidden">
         Subjects
         <span
           aria-hidden="true"

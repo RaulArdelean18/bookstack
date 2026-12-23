@@ -12,6 +12,9 @@
   --band: #1f382c;
   --on-band: #f0e5d1;
   --gilt: #e0bf72;
+  /* Main buttons. */
+  --button: #1f382c;
+  --on-button: #f0e5d1;
   /* Covers drawn for books without a picture. */
   --paper: #fffaf0;
   --paper-ink: #2b211a;
@@ -29,6 +32,8 @@
     --accent: #e49a86;
     --band: #14241c;
     --gilt: #dcb968;
+    --button: #dcb968;
+    --on-button: #1d1814;
     --paper: #e9dfca;
   }
 }
@@ -43,6 +48,8 @@
   --color-band: var(--band);
   --color-on-band: var(--on-band);
   --color-gilt: var(--gilt);
+  --color-button: var(--button);
+  --color-on-button: var(--on-button);
   --color-paper: var(--paper);
   --color-paper-ink: var(--paper-ink);
   --color-paper-line: var(--paper-line);
@@ -69,7 +76,7 @@ body {
 
 /* Red is hard to see on the green bar. */
 header > div > :not(:has(nav)) :focus-visible,
-header > div > a:focus-visible,
+header a:not(nav a):focus-visible,
 header summary:focus-visible {
   outline-color: var(--gilt);
 }
