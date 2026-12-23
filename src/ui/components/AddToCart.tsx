@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { MAX_LINES, quantityOf, setQuantity } from "../cart/cart";
 import { updateCart, useCart } from "../cart/useCart";
+import { BUTTON } from "./styles";
 
 /** Button that puts one more copy of a book in the cart, up to the number in stock. */
 export function AddToCart({ bookId, stock }: { bookId: number; stock: number }) {
@@ -23,7 +24,7 @@ export function AddToCart({ bookId, stock }: { bookId: number; stock: number }) 
         type="button"
         onClick={add}
         disabled={cart === null || full || quantity >= stock}
-        className="h-12 rounded-xs bg-button px-7 font-bold text-on-button disabled:opacity-50"
+        className={BUTTON}
       >
         Add to cart
       </button>
