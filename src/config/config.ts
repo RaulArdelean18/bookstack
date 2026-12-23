@@ -5,6 +5,7 @@ const envSchema = z
     REPO_TYPE: z.enum(["DATABASE", "FILE", "MEMORY"]).default("FILE"),
     PAGE_SIZE: z.coerce.number().int().min(1).max(100).default(24),
     BOOKS_FILE: z.string().default("data/books-sample.json"),
+    ORDERS_FILE: z.string().default("data/orders.json"),
     DATABASE_URL: z.string().min(1).optional(),
   })
   .refine((env) => env.REPO_TYPE !== "DATABASE" || env.DATABASE_URL, {
