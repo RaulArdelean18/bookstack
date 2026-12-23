@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/RaulArdelean18/bookstack/actions/workflows/ci.yml/badge.svg)](https://github.com/RaulArdelean18/bookstack/actions/workflows/ci.yml)
 
-An online bookstore built with TypeScript, Next.js and Node.js. Work in progress.
+An online bookstore built with TypeScript, Next.js and Node.js.
+
+**Live demo: https://bookstack.raulardelean.com**
 
 ## Running it
 
@@ -94,6 +96,10 @@ The catalog uses offsets, because its page numbers let people jump to any page. 
 ## Structure
 
 Each layer depends only on the ones before it: `domain`, `repository`, `service`, `ui`. Next.js routes in `app/` only forward requests to the controllers in `src/ui/api`. `RepositoryFactory` picks the storage from `REPO_TYPE`, and the same repository tests run against every implementation. For Postgres they use an embedded database (PGlite), so no server is needed.
+
+## Deployment
+
+The demo runs on Vercel, with the database on Neon. Both are in Frankfurt. Every merge to `main` is published automatically.
 
 ## Checks
 
