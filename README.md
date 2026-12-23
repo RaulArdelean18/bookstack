@@ -42,6 +42,26 @@ npm run dev
 
 Prices are in cents.
 
+### GraphQL
+
+`/api/graphql` answers queries for `books` (Relay-style pages), `book(id)` and `genres`. Open it in a browser to try queries in GraphiQL. For example, a book page in one request:
+
+```graphql
+{
+  book(id: 1) {
+    title
+    author
+    priceCents
+    related(first: 3) {
+      sameAuthor
+      books { id title }
+    }
+  }
+}
+```
+
+To get the next page of `books`, send `pageInfo.endCursor` as `after`. One request can load books at most 20 times, so a nested query cannot overload the database.
+
 ## Orders
 
 Placing an order checks the stock, lowers it and saves the order in one database transaction. The ordered books are locked with `SELECT ... FOR UPDATE`, so when two customers want the last copy, only one gets it. Payments are simulated. With `FILE`, orders also lower the stock in `BOOKS_FILE`.
