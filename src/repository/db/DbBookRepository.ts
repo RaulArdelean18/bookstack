@@ -163,12 +163,13 @@ export class DbBookRepository implements BookRepository {
 }
 
 /** Translates a filter to SQL. Criteria that are not set are ignored. */
-function toCondition({ genre, author, yearFrom, yearTo, q }: BookFilter): SQL | undefined {
+function toCondition({ genre, author, yearFrom, yearTo, q, hasCover }: BookFilter): SQL | undefined {
   return and(
     genre === undefined ? undefined : eq(books.genre, genre),
     author === undefined ? undefined : eq(books.author, author),
     yearFrom === undefined ? undefined : gte(books.year, yearFrom),
     yearTo === undefined ? undefined : lte(books.year, yearTo),
+    hasCover ? isNotNull(books.coverUrl) : undefined,
     // Must be the same expression as in books_search_idx, or the index is not used.
     q === undefined
       ? undefined

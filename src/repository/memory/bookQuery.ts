@@ -18,6 +18,7 @@ export function queryBooks(books: Book[], filter: BookFilter, sort: BookSort): B
       (filter.author === undefined || book.author === filter.author) &&
       (filter.yearFrom === undefined || (book.year !== null && book.year >= filter.yearFrom)) &&
       (filter.yearTo === undefined || (book.year !== null && book.year <= filter.yearTo)) &&
+      (!filter.hasCover || book.coverUrl !== null) &&
       (q === undefined || `${book.title} ${book.author}`.toLowerCase().includes(q)),
   );
   return matches.sort((a, b) => compareCursors(bookCursor(a, sort), bookCursor(b, sort), sort));

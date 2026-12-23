@@ -57,6 +57,11 @@ describe.each(implementations)("BookRepository (%s)", (_name, create) => {
     expect(await books.update(dune)).toBeNull();
   });
 
+  it("filters by books with a cover", async () => {
+    await books.save(newBook({ title: "Ulysses", coverUrl: "https://example.com/1-M.jpg" }));
+    expect(await titles({ hasCover: true }, byTitle, all)).toEqual(["Ulysses"]);
+  });
+
   it("filters by genre, author and year range", async () => {
     expect(await titles({ genre: "romance" }, byTitle, all)).toEqual(["Emma"]);
     expect(await titles({ author: "Frank Herbert" }, byTitle, all)).toEqual(["Dune"]);
