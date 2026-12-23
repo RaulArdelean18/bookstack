@@ -1,5 +1,7 @@
 # Bookstack
 
+[![CI](https://github.com/RaulArdelean18/bookstack/actions/workflows/ci.yml/badge.svg)](https://github.com/RaulArdelean18/bookstack/actions/workflows/ci.yml)
+
 An online bookstore built with TypeScript, Next.js and Node.js. Work in progress.
 
 ## Running it
@@ -76,7 +78,10 @@ Each layer depends only on the ones before it: `domain`, `repository`, `service`
 npm test
 npm run typecheck
 npm run lint
+npm run test:e2e   # builds the app and buys books in Chrome
 ```
+
+The browser tests need Google Chrome and use a copy of the sample books, so no database is needed. GitHub Actions runs all the checks on every pull request.
 
 ## Data
 
