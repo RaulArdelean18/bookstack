@@ -14,7 +14,8 @@
     "data:prepare": "tsx scripts/prepare-dataset.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts"
+    "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "bench": "tsx --env-file-if-exists=.env.local bench/pagination.ts"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",
