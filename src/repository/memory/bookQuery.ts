@@ -1,4 +1,5 @@
 import type { Book, BookFilter, BookSort, GenreCount, NewBook } from "../../domain/Book";
+import { bookCursor } from "../../domain/bookCursor";
 import { createCursorPage, type CursorPage } from "../../util/paging/CursorPage";
 import type { Cursor, CursorPageable } from "../../util/paging/CursorPageable";
 
@@ -45,18 +46,6 @@ export function queryBooksAfter(
     ? sorted.filter((book) => compareCursors(bookCursor(book, sort), after, sort) > 0)
     : sorted;
   return createCursorPage(rest.slice(0, size + 1), size, (book) => bookCursor(book, sort));
-}
-
-/**
- * Returns the position of a book in a sorted list.
- *
- * @param book the book
- * @param sort the order of the list
- * @returns the value the book is sorted by, and its id
- */
-export function bookCursor(book: Book, { field }: BookSort): Cursor {
-  const value = { title: book.title, price: book.priceCents, year: book.year }[field];
-  return { value, id: book.id };
 }
 
 /**

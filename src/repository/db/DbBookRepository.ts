@@ -1,11 +1,11 @@
 import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lte, type SQL, sql } from "drizzle-orm";
 import type { Book, BookFilter, BookSort, GenreCount, NewBook } from "../../domain/Book";
+import { bookCursor } from "../../domain/bookCursor";
 import { createCursorPage, type CursorPage } from "../../util/paging/CursorPage";
 import type { CursorPageable } from "../../util/paging/CursorPageable";
 import { createPage, type Page } from "../../util/paging/Page";
 import type { Pageable } from "../../util/paging/Pageable";
 import type { BookRepository } from "../BookRepository";
-import { bookCursor } from "../memory/bookQuery";
 import type { Database } from "./connection";
 import { run } from "./run";
 import { books } from "./schema";
