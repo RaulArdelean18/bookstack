@@ -1,54 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import type { Book } from "../../domain/Book";
-import {
-  type CartLine,
-  countItems,
-  fitToStock,
-  MAX_LINES,
-  setQuantity,
-  totalCents,
-} from "../cart/cart";
-import { updateCart, useCart } from "../cart/useCart";
+import { type CartLine, countItems, setQuantity, totalCents } from "../cart/cart";
+import { updateCart } from "../cart/useCart";
+import { useCartBooks } from "../cart/useCartBooks";
 import { formatNumber, formatPrice, stockNote } from "../catalog/format";
 import { BookCover } from "./BookCover";
+import { CartPlaceholder, StockNotice } from "./CartStates";
+import { Total } from "./DottedList";
+import { BUTTON, LINK, QUIET_LINK } from "./styles";
 
-const BOX = "rounded-xs bg-surface px-6 py-16 text-center";
-const LINK = "font-bold text-accent underline underline-offset-4";
-
-/** The cart. Prices and stock are loaded again each time, so they are up to date. */
+/** The cart: its books, their quantities and the total. */
 export function Cart() {
-  const lines = useCart();
-  const [books, setBooks] = useState<Map<number, Book>>(new Map());
-  const [adjusted, setAdjusted] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const { lines, books, status, adjusted, retry } = useCartBooks();
   const heading = useRef<HTMLHeadingElement>(null);
-
-  const missing = (lines ?? [])
-    .map((line) => line.bookId)
-    .filter((id) => !books.has(id))
-    .join(",");
-
-  useEffect(() => {
-    if (!missing || failed) return;
-    const request = new AbortController();
-    loadBooks(missing, request.signal).then(
-      (loaded) => {
-        const found = new Map(loaded.map((book) => [book.id, book]));
-        const stock = new Map(
-          missing.split(",").map((id) => [Number(id), found.get(Number(id))?.stock ?? 0]),
-        );
-        setBooks((known) => new Map([...known, ...found]));
-        if (updateCart((current) => fitToStock(current, stock))) setAdjusted(true);
-      },
-      () => {
-        if (!request.signal.aborted) setFailed(true);
-      },
-    );
-    return () => request.abort();
-  }, [missing, failed]);
 
   function change(bookId: number, quantity: number) {
     updateCart((current) => setQuantity(current, bookId, quantity));
@@ -56,28 +23,8 @@ export function Cart() {
     if (quantity === 0) heading.current?.focus();
   }
 
-  let content;
-  if (failed) {
-    content = (
-      <div className={BOX}>
-        <p>The books could not be loaded.</p>
-        <button type="button" onClick={() => setFailed(false)} className={`mt-3 ${LINK}`}>
-          Try again
-        </button>
-      </div>
-    );
-  } else if (lines === null || missing) {
-    content = <p className="py-16 text-muted">Loading your cart…</p>;
-  } else if (lines.length === 0) {
-    content = (
-      <div className={BOX}>
-        <p>Your cart is empty.</p>
-        <Link href="/" className={`mt-3 inline-block ${LINK}`}>
-          Browse all books
-        </Link>
-      </div>
-    );
-  } else {
+  let content = <CartPlaceholder status={status} onRetry={retry} />;
+  if (status === "ready" && lines.length > 0) {
     content = (
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-14">
         <ul>
@@ -100,13 +47,7 @@ export function Cart() {
       <h1 ref={heading} tabIndex={-1} className="mb-6 font-serif text-3xl outline-none">
         Your cart
       </h1>
-      <div role="status">
-        {adjusted && (
-          <p className="mb-6 rounded-xs bg-surface px-4 py-3">
-            Some books have fewer copies left than you chose, so your cart was updated.
-          </p>
-        )}
-      </div>
+      <StockNotice show={adjusted} />
       {content}
     </>
   );
@@ -166,7 +107,7 @@ function Line({ book, quantity, onChange }: LineProps) {
             type="button"
             aria-label={`Remove ${book.title}`}
             onClick={() => onChange(0)}
-            className="h-10 text-muted underline underline-offset-4 hover:text-accent"
+            className={`h-10 ${QUIET_LINK}`}
           >
             Remove
           </button>
@@ -193,19 +134,13 @@ function Summary({ lines, books }: { lines: CartLine[]; books: Map<number, Book>
         </span>
         <span className="tabular-nums">{total}</span>
       </p>
-      <p className="flex justify-between gap-4 border-t border-line pt-3 text-xl font-bold">
-        <span>Total</span>
-        <span className="tabular-nums">{total}</span>
-      </p>
-      <Link href="/" className={`mt-5 inline-block ${LINK}`}>
+      <Total>{total}</Total>
+      <Link href="/checkout" className={`my-5 grid place-items-center ${BUTTON}`}>
+        Checkout
+      </Link>
+      <Link href="/" className={LINK}>
         Keep browsing
       </Link>
     </section>
   );
-}
-
-async function loadBooks(ids: string, signal: AbortSignal): Promise<Book[]> {
-  const response = await fetch(`/api/books?ids=${ids}&size=${MAX_LINES}`, { signal });
-  if (!response.ok) throw new Error(`Loading the cart failed with status ${response.status}`);
-  return (await response.json()).content;
 }

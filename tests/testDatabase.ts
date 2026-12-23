@@ -20,7 +20,7 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   return {
     db,
     clear: async () => {
-      await db.execute(sql`truncate books restart identity`);
+      await db.execute(sql`truncate books, orders, order_items restart identity`);
     },
     close: () => client.close(),
   };

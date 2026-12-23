@@ -44,3 +44,7 @@ next-env.d.ts
 # generated dataset
 /data/books.csv
 /data/books.csv.tmp
+
+# orders placed in FILE mode
+/data/orders.json
+/data/orders.json.tmp

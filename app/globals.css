@@ -80,3 +80,11 @@ header a:not(nav a):focus-visible,
 header summary:focus-visible {
   outline-color: var(--gilt);
 }
+
+/* Receipts look like paper in both themes, so their text always has the light colors. */
+.receipt {
+  --foreground: #2b211a;
+  --muted: #6b5a48;
+  --line: #a88f66;
+  --accent: #7b2424;
+}

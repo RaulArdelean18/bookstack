@@ -8,6 +8,7 @@ import { AddToCart } from "./AddToCart";
 import { BookCard } from "./BookCard";
 import { BookCover } from "./BookCover";
 import { GRID } from "./Catalog";
+import { DottedList } from "./DottedList";
 
 const LAYOUT = "grid gap-8 md:grid-cols-[18.75rem_minmax(0,1fr)] md:gap-14";
 const COVER = "mx-auto w-48 md:w-full";
@@ -70,29 +71,17 @@ export async function BookDetails({ params }: { params: Promise<{ id: string }> 
 }
 
 function Facts({ book }: { book: Book }) {
-  const facts = [
-    ["Subject", book.genre],
+  const facts: [string, string | number | null][] = [
+    ["Subject", book.genre[0].toUpperCase() + book.genre.slice(1)],
     ["Publisher", book.publisher],
     ["Year", book.year],
     ["ISBN", book.isbn],
     ["Rating", book.rating === null ? null : `${book.rating.toFixed(1)} out of 5`],
   ];
   return (
-    <dl className="mt-7 max-w-md">
-      {facts.map(
-        ([name, value]) =>
-          value !== null && (
-            <div key={name} className="flex items-baseline gap-1.5 py-1">
-              <dt className="text-muted">{name}</dt>
-              <span
-                aria-hidden="true"
-                className="min-w-5 flex-1 border-b-[1.5px] border-dotted border-muted/60"
-              />
-              <dd className="min-w-0 text-right break-words first-letter:uppercase">{value}</dd>
-            </div>
-          ),
-      )}
-    </dl>
+    <div className="mt-7 max-w-md">
+      <DottedList rows={facts} />
+    </div>
   );
 }
 

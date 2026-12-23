@@ -16,6 +16,7 @@ Then open http://localhost:3000. No database is needed: by default the app reads
 | `REPO_TYPE` | `FILE` | `DATABASE`, `FILE` or `MEMORY` (starts empty) |
 | `PAGE_SIZE` | `24` | Default page size, 1 to 100 |
 | `BOOKS_FILE` | `data/books-sample.json` | JSON file used by `FILE` |
+| `ORDERS_FILE` | `data/orders.json` | Where `FILE` saves the orders |
 | `DATABASE_URL` | none | Postgres connection string, needed by `DATABASE` |
 
 ### With Postgres
@@ -36,8 +37,14 @@ npm run dev
 - `GET /api/books`: `page`, `size`, `sort` (`title`, `price`, `year`), `direction`, `genre`, `author`, `yearFrom`, `yearTo`, `q`, `ids` (comma separated)
 - `GET /api/books?cursor=`: the same list with keyset pagination, which stays fast on deep pages. Start with an empty `cursor`, then send the `nextCursor` from each response. It is `null` on the last page. Takes the same parameters, except `page`.
 - `GET /api/books/:id`
+- `POST /api/orders`: places an order. The body has a `code` (32 random hexadecimal digits), `customer`, `payment` (`delivery` or `test-card`) and `lines` (`bookId`, `quantity`). Answers 409 with the copies that are left if there are not enough. Sending the same `code` again returns the first order.
+- `GET /api/orders/:code`
 
 Prices are in cents.
+
+## Orders
+
+Placing an order checks the stock, lowers it and saves the order in one database transaction. The ordered books are locked with `SELECT ... FOR UPDATE`, so when two customers want the last copy, only one gets it. Payments are simulated. With `FILE`, orders also lower the stock in `BOOKS_FILE`.
 
 ## Structure
 
