@@ -10,7 +10,7 @@ import { formatNumber, formatPrice, stockNote } from "../catalog/format";
 import { BookCover } from "./BookCover";
 import { CartPlaceholder, StockNotice } from "./CartStates";
 import { Total } from "./DottedList";
-import { LINK, QUIET_LINK } from "./styles";
+import { BUTTON, LINK, QUIET_LINK } from "./styles";
 
 /** The cart: its books, their quantities and the total. */
 export function Cart() {
@@ -135,7 +135,10 @@ function Summary({ lines, books }: { lines: CartLine[]; books: Map<number, Book>
         <span className="tabular-nums">{total}</span>
       </p>
       <Total>{total}</Total>
-      <Link href="/" className={`mt-5 inline-block ${LINK}`}>
+      <Link href="/checkout" className={`my-5 grid place-items-center ${BUTTON}`}>
+        Checkout
+      </Link>
+      <Link href="/" className={LINK}>
         Keep browsing
       </Link>
     </section>
