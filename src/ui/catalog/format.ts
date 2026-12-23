@@ -16,3 +16,24 @@ export function formatPrice(cents: number): string {
 export function formatNumber(value: number): string {
   return integer.format(value);
 }
+
+const LOW_STOCK = 3;
+
+/**
+ * @param stock how many copies are left
+ * @returns a note for the customer, or null when there are enough copies
+ */
+export function stockNote(stock: number): string | null {
+  if (stock === 0) return "Out of stock";
+  return stock <= LOW_STOCK ? `Only ${stock} left` : null;
+}
+
+/**
+ * Removes the HTML tags that some descriptions contain.
+ *
+ * @param description the description as stored
+ * @returns the plain text
+ */
+export function plainText(description: string): string {
+  return description.replace(/<\/?[a-z][^<>]*>/gi, "").trim();
+}

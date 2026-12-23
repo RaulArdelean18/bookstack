@@ -27,6 +27,13 @@ export interface GenreCount {
   count: number;
 }
 
+/** Books to suggest next to another book. */
+export interface RelatedBooks {
+  /** True if they have the same author, false if they only share the genre. */
+  sameAuthor: boolean;
+  books: Book[];
+}
+
 /** Search criteria. A book must match every criterion that is set. */
 export interface BookFilter {
   genre?: string;
@@ -35,6 +42,8 @@ export interface BookFilter {
   yearTo?: number;
   /** Matches title or author. */
   q?: string;
+  /** When true, only books with a cover picture match. */
+  hasCover?: boolean;
 }
 
 /** Fields the catalog can be sorted by. */

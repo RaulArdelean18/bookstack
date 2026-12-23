@@ -1,5 +1,5 @@
 import { catalogHref, parseCatalogQuery } from "@/src/ui/catalog/catalogQuery";
-import { formatPrice } from "@/src/ui/catalog/format";
+import { formatPrice, plainText, stockNote } from "@/src/ui/catalog/format";
 import { pageNumbers } from "@/src/ui/catalog/pageNumbers";
 
 describe("parseCatalogQuery", () => {
@@ -50,4 +50,16 @@ describe("pageNumbers", () => {
 
 it("formats prices", () => {
   expect(formatPrice(1299)).toBe("€12.99");
+});
+
+it.each([
+  [0, "Out of stock"],
+  [3, "Only 3 left"],
+  [4, null],
+])("describes a stock of %i", (stock, note) => {
+  expect(stockNote(stock)).toBe(note);
+});
+
+it("removes HTML tags from descriptions", () => {
+  expect(plainText("<b>A tale.</b><br/> For ages 3 < 5 ")).toBe("A tale. For ages 3 < 5");
 });
