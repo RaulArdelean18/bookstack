@@ -4,6 +4,7 @@ import type { Book, RelatedBooks } from "../../domain/Book";
 import { catalogHref, parseCatalogQuery } from "../catalog/catalogQuery";
 import { formatPrice, plainText, stockNote } from "../catalog/format";
 import { getBookPage } from "../catalog/getBookPage";
+import { AddToCart } from "./AddToCart";
 import { BookCard } from "./BookCard";
 import { BookCover } from "./BookCover";
 import { GRID } from "./Catalog";
@@ -35,7 +36,7 @@ export async function BookDetails({ params }: { params: Promise<{ id: string }> 
       </nav>
       <article className={LAYOUT}>
         <div className={COVER}>
-          <BookCover book={book} eager large />
+          <BookCover book={book} eager size="large" />
         </div>
         <div>
           <h1 className="font-serif text-3xl leading-tight text-balance break-words md:text-4xl">
@@ -54,6 +55,7 @@ export async function BookDetails({ params }: { params: Promise<{ id: string }> 
             <span className="text-3xl font-bold text-accent">{formatPrice(book.priceCents)}</span>
             <span className="text-muted">{stockNote(book.stock) ?? "In stock"}</span>
           </p>
+          {book.stock > 0 && <AddToCart bookId={book.id} stock={book.stock} />}
           {book.description && (
             <p className="mt-6 max-w-[62ch] text-lg leading-relaxed break-words whitespace-pre-line">
               {plainText(book.description)}

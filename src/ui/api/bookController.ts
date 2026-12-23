@@ -21,7 +21,13 @@ const CURSOR_VALUES = {
   year: z.int32().nullable(),
 };
 /** The id of a book, as written in a URL. */
-export const bookIdSchema = z.coerce.number().int().positive().max(MAX_INTEGER);
+export const bookIdSchema = z.coerce.number<string>().int().positive().max(MAX_INTEGER);
+/** Ids separated by commas, for example "3,14,15". */
+const idList = z
+  .string()
+  .transform((value) => value.split(","))
+  .pipe(z.array(bookIdSchema).max(MAX_PAGE_SIZE))
+  .optional();
 
 /** Handles the book endpoints: validates the request, calls the service and returns JSON. */
 export class BookController {
@@ -46,6 +52,7 @@ export class BookController {
       yearFrom: year,
       yearTo: year,
       q: text,
+      ids: idList,
     });
   }
 
