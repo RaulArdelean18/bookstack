@@ -2,27 +2,17 @@ import { z } from "zod";
 import { BOOK_SORT_FIELDS, type BookFilter, type BookSort } from "../../domain/Book";
 import { ValidationError } from "../../exceptions/ValidationError";
 import type { BookService } from "../../service/BookService";
-import { decodeCursor, encodeCursor } from "../../util/paging/cursor";
+import {
+  bookIdSchema,
+  filterFields,
+  MAX_PAGE_SIZE,
+  pageSizeSchema,
+  readCursor,
+  writeCursor,
+} from "./bookQuery";
 import { toErrorResponse } from "./errorHandler";
 import { parse } from "./parse";
 
-const MAX_PAGE_SIZE = 100;
-const MAX_INTEGER = 2_147_483_647; // largest value of a Postgres integer
-const year = z.coerce.number().int().min(0).max(MAX_INTEGER).optional();
-const text = z
-  .string()
-  .trim()
-  .min(1)
-  .refine((value) => !value.includes("\0"), "must not contain null characters")
-  .optional();
-/** The values a cursor may hold for each sort field. */
-const CURSOR_VALUES = {
-  title: z.string().refine((value) => !value.includes("\0")),
-  price: z.int32(),
-  year: z.int32().nullable(),
-};
-/** The id of a book, as written in a URL. */
-export const bookIdSchema = z.coerce.number<string>().int().positive().max(MAX_INTEGER);
 /** Ids separated by commas, for example "3,14,15". */
 const idList = z
   .string()
@@ -45,14 +35,10 @@ export class BookController {
     this.querySchema = z.object({
       page: z.coerce.number().int().min(1).optional(),
       cursor: z.string().optional(),
-      size: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(defaultPageSize),
+      size: pageSizeSchema.default(defaultPageSize),
       sort: z.enum(BOOK_SORT_FIELDS).default("title"),
       direction: z.enum(["asc", "desc"]).default("asc"),
-      genre: text,
-      author: text,
-      yearFrom: year,
-      yearTo: year,
-      q: text,
+      ...filterFields,
       ids: idList,
     });
   }
@@ -84,10 +70,9 @@ export class BookController {
 
   /** Loads the page after a cursor and encodes the cursor of the next one. */
   private async listAfter(filter: BookFilter, sort: BookSort, cursor: string, size: number) {
-    const order = `${sort.field}:${sort.direction}`;
-    const after = cursor === "" ? null : decodeCursor(cursor, order, CURSOR_VALUES[sort.field]);
+    const after = cursor === "" ? null : readCursor(cursor, sort);
     const { content, next } = await this.books.searchBooksAfter(filter, sort, { after, size });
-    return { content, size, nextCursor: next && encodeCursor(next, order) };
+    return { content, size, nextCursor: next && writeCursor(next, sort) };
   }
 
   /**

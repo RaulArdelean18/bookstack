@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { NotFoundError } from "../../exceptions/NotFoundError";
 import { bookService } from "../../service/container";
-import { bookIdSchema } from "../api/bookController";
+import { bookIdSchema } from "../api/bookQuery";
 
 const RELATED_BOOKS = 6;
 
