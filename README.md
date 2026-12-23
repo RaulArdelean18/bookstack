@@ -68,6 +68,29 @@ To get the next page of `books`, send `pageInfo.endCursor` as `after`. One reque
 
 Placing an order checks the stock, lowers it and saves the order in one database transaction. The ordered books are locked with `SELECT ... FOR UPDATE`, so when two customers want the last copy, only one gets it. Payments are simulated. With `FILE`, orders also lower the stock in `BOOKS_FILE`.
 
+## Performance
+
+Measured with `npm run bench` on 149,972 books, in Postgres 18 on the same computer. Times are the median of 30 runs with the data already in memory.
+
+Loading a page of 24 books sorted by price. With an offset, Postgres reads and throws away every book before the page. Keyset pagination jumps to the right place in the `(price_cents, id)` index:
+
+| Page | Offset | Keyset | Ratio |
+|---|---|---|---|
+| 1 | 0.7 ms | 0.7 ms | 1.0x |
+| 100 | 2.0 ms | 0.9 ms | 2.3x |
+| 1,000 | 17.7 ms | 1.1 ms | 15.4x |
+| 5,000 | 81.5 ms | 1.5 ms | 56.1x |
+
+Finding every book with a text in its title or author, with and without the trigram index:
+
+| Search | Matches | Without index | With index | Ratio |
+|---|---|---|---|---|
+| tolkien | 22 | 120.6 ms | 1.4 ms | 85.8x |
+| roman empire | 27 | 122.4 ms | 2.6 ms | 46.4x |
+| history | 2,161 | 124.0 ms | 15.1 ms | 8.2x |
+
+The catalog uses offsets, because its page numbers let people jump to any page. The REST and GraphQL APIs also offer keyset pagination.
+
 ## Structure
 
 Each layer depends only on the ones before it: `domain`, `repository`, `service`, `ui`. Next.js routes in `app/` only forward requests to the controllers in `src/ui/api`. `RepositoryFactory` picks the storage from `REPO_TYPE`, and the same repository tests run against every implementation. For Postgres they use an embedded database (PGlite), so no server is needed.
