@@ -1,8 +1,9 @@
 import { z } from "zod";
 import type { Book } from "../../domain/Book";
+import { MAX_ORDER_LINES } from "../../domain/Order";
 
-/** The most different books in a cart. The API returns at most this many at once. */
-export const MAX_LINES = 100;
+/** The most different books in a cart, so that it always fits in one order. */
+export const MAX_LINES = MAX_ORDER_LINES;
 
 /** A book in the cart. Price and stock are not kept, because they can change. */
 export interface CartLine {
