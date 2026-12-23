@@ -44,6 +44,8 @@ export interface BookFilter {
   q?: string;
   /** When true, only books with a cover picture match. */
   hasCover?: boolean;
+  /** Only books with one of these ids match. */
+  ids?: number[];
 }
 
 /** Fields the catalog can be sorted by. */

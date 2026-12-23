@@ -20,12 +20,16 @@ describe("GET /api/books", () => {
     const body = await (await list("?sort=price&direction=desc&size=1")).json();
     expect(body.content[0].title).toBe("Book 3");
   });
+  it("finds books by id", async () => {
+    const { content } = await (await list("?ids=3,1,99")).json();
+    expect(content.map((book: { id: number }) => book.id)).toEqual([1, 3]);
+  });
   it("returns an empty page past the end", async () => {
     const response = await list("?page=9");
     expect(response.status).toBe(200);
     expect((await response.json()).content).toEqual([]);
   });
-  it.each(["?page=0", "?page=abc", "?size=101", "?sort=isbn", "?yearFrom=x", "?yearTo=99999999999", "?q=%00a"])("rejects %s", async (query) => {
+  it.each(["?page=0", "?page=abc", "?size=101", "?sort=isbn", "?yearFrom=x", "?yearTo=99999999999", "?q=%00a", "?ids=", "?ids=1,x"])("rejects %s", async (query) => {
     expect((await list(query)).status).toBe(400);
   });
 });

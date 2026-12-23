@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, isNotNull, isNull, lte, type SQL, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lte, type SQL, sql } from "drizzle-orm";
 import type { Book, BookFilter, BookSort, GenreCount, NewBook } from "../../domain/Book";
 import { RepositoryError } from "../../exceptions/RepositoryError";
 import { createCursorPage, type CursorPage } from "../../util/paging/CursorPage";
@@ -163,13 +163,14 @@ export class DbBookRepository implements BookRepository {
 }
 
 /** Translates a filter to SQL. Criteria that are not set are ignored. */
-function toCondition({ genre, author, yearFrom, yearTo, q, hasCover }: BookFilter): SQL | undefined {
+function toCondition({ genre, author, yearFrom, yearTo, q, hasCover, ids }: BookFilter): SQL | undefined {
   return and(
     genre === undefined ? undefined : eq(books.genre, genre),
     author === undefined ? undefined : eq(books.author, author),
     yearFrom === undefined ? undefined : gte(books.year, yearFrom),
     yearTo === undefined ? undefined : lte(books.year, yearTo),
     hasCover ? isNotNull(books.coverUrl) : undefined,
+    ids === undefined ? undefined : inArray(books.id, ids),
     // Must be the same expression as in books_search_idx, or the index is not used.
     q === undefined
       ? undefined
