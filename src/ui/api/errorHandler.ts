@@ -1,4 +1,5 @@
 import { AppError } from "../../exceptions/AppError";
+import { OutOfStockError } from "../../exceptions/OutOfStockError";
 import { ValidationError } from "../../exceptions/ValidationError";
 
 /**
@@ -10,6 +11,9 @@ import { ValidationError } from "../../exceptions/ValidationError";
 export function toErrorResponse(error: unknown): Response {
   if (error instanceof ValidationError) {
     return Response.json({ error: "Validation failed", issues: error.issues }, { status: error.status });
+  }
+  if (error instanceof OutOfStockError) {
+    return Response.json({ error: error.message, books: error.books }, { status: error.status });
   }
   if (error instanceof AppError && error.status < 500) {
     return Response.json({ error: error.message }, { status: error.status });

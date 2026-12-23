@@ -4,6 +4,7 @@ import { ValidationError } from "../../exceptions/ValidationError";
 import type { BookService } from "../../service/BookService";
 import { decodeCursor, encodeCursor } from "../../util/paging/cursor";
 import { toErrorResponse } from "./errorHandler";
+import { parse } from "./parse";
 
 const MAX_PAGE_SIZE = 100;
 const MAX_INTEGER = 2_147_483_647; // largest value of a Postgres integer
@@ -102,21 +103,4 @@ export class BookController {
       return toErrorResponse(error);
     }
   }
-}
-
-/**
- * Validates a value from the request.
- *
- * @param schema the expected shape
- * @param value the raw value
- * @param name name to show in errors when the value is not an object
- * @returns the parsed value
- * @throws ValidationError if the value does not match the schema
- */
-function parse<T>(schema: z.ZodType<T>, value: unknown, name = ""): T {
-  const result = schema.safeParse(value);
-  if (result.success) return result.data;
-  throw new ValidationError(
-    result.error.issues.map((issue) => `${issue.path.join(".") || name}: ${issue.message}`),
-  );
 }
