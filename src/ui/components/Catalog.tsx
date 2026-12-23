@@ -13,7 +13,7 @@ import { SortSelect } from "./SortSelect";
 
 /** Covers in the first row are visible right away, so they should not wait. */
 const FIRST_ROW = 6;
-const GRID = "grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6";
+export const GRID = "grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

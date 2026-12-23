@@ -20,7 +20,8 @@ const CURSOR_VALUES = {
   price: z.int32(),
   year: z.int32().nullable(),
 };
-const idSchema = z.coerce.number().int().positive().max(MAX_INTEGER);
+/** The id of a book, as written in a URL. */
+export const bookIdSchema = z.coerce.number().int().positive().max(MAX_INTEGER);
 
 /** Handles the book endpoints: validates the request, calls the service and returns JSON. */
 export class BookController {
@@ -89,7 +90,7 @@ export class BookController {
    */
   async get(id: string): Promise<Response> {
     try {
-      return Response.json(await this.books.getBook(parse(idSchema, id, "id")));
+      return Response.json(await this.books.getBook(parse(bookIdSchema, id, "id")));
     } catch (error) {
       return toErrorResponse(error);
     }
