@@ -18,6 +18,7 @@
     "bench": "tsx --env-file-if-exists=.env.local bench/pagination.ts"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.7",
     "csv-parse": "^7.0.3",
     "drizzle-orm": "^0.45.4",
     "graphql": "^17.1.0",
